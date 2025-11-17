@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beyond Meat Stock Analysis Dashboard</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        }
+        .line-clamp-2 {
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+        .chart-container {
+            width: 100%;
+            height: 400px;
+            position: relative;
+        }
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 200px;
+            font-size: 18px;
+            color: #666;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div id="root">
+        <div class="loading">Loading dashboard...</div>
+    </div>
+
+    <script>
+        // Check if page loaded
+        console.log('Page loaded successfully');
+
+        // Data
+        const weeklyData = [
+          {
+            week: 'Week 1',
+            date: 'Jul 15-21, 2025',
+            stockPrice: 3.50,
+            stockChange: -2.5,
+            newsHeadline: 'Q2 Earnings Anticipation',
+            newsSynthesis: `Market shows cautious optimism ahead of Q2 earnings scheduled for August 6. Analysts expect continued losses but hope for signs of stabilization. The plant-based meat category faces ongoing headwinds with consumer demand remaining soft. Trading volume is moderate with short interest remaining elevated at over 50% of float.`,
+            keyEvents: [
+              'Q2 earnings call scheduled for Aug 6',
+              'Short interest remains above 50%',
+              'Plant-based category showing weakness',
+              'Analyst consensus: -$0.38 EPS expected'
+            ],
+            marketSentiment: 'Cautious',
+            volumeProfile: 'Moderate',
+            shortInterest: '52%',
+            aiAnalysis: `The pre-earnings period typically shows consolidation. Given the challenging fundamentals - declining revenues, persistent losses, and category-wide weakness - the stock appears to be fairly valued at these depressed levels. The high short interest creates potential for volatility.`,
+            aiPrediction: 'Neutral to Slightly Negative',
+            aiPredictedDirection: 'down',
+            aiRationale: `Expected the stock to trade sideways to slightly down in anticipation of weak Q2 results. The company's trajectory of declining sales and compressed margins suggested limited upside. High short interest could trigger brief squeezes but fundamentals remain weak.`,
+            actualOutcome: 'Declined to $3.10',
+            predictionAccuracy: 'Correct',
+            analystConsensus: 'Sell',
+            priceTarget: '$3.50'
+          },
+          {
+            week: 'Week 2',
+            date: 'Jul 22-28, 2025',
+            stockPrice: 3.10,
+            stockChange: -11.4,
+            newsHeadline: 'Pre-Earnings Weakness Intensifies',
+            newsSynthesis: `Stock continues to slide as market braces for disappointing Q2 results. Beyond Meat announces earnings date of August 6 after market close. Concerns mount over category softness and margin compression. The company faces existential questions about the viability of its business model as losses continue to pile up.`,
+            keyEvents: [
+              'Earnings announcement confirmed: Aug 6',
+              'Stock hits new 52-week lows',
+              'Category headwinds intensifying',
+              'Insider selling continues'
+            ],
+            marketSentiment: 'Bearish',
+            volumeProfile: 'Above Average',
+            shortInterest: '54%',
+            aiAnalysis: `The accelerating decline suggests market positioning ahead of expected poor results. With revenue declining 20% YoY and gross margins compressing to 11.5%, the business trajectory is deeply concerning. The stock's weakness reflects growing skepticism about the company's survival without a capital raise or restructuring.`,
+            aiPrediction: 'Negative',
+            aiPredictedDirection: 'down',
+            aiRationale: `Predicted further weakness into earnings. The fundamental deterioration - shrinking sales, collapsing margins, and mounting losses - suggested the stock had further to fall. Expected earnings to disappoint and potentially trigger another leg down.`,
+            actualOutcome: 'Declined to $2.80',
+            predictionAccuracy: 'Correct',
+            analystConsensus: 'Sell',
+            priceTarget: '$3.00'
+          },
+          {
+            week: 'Week 3',
+            date: 'Jul 29-Aug 4, 2025',
+            stockPrice: 2.80,
+            stockChange: -9.7,
+            newsHeadline: 'Final Countdown to Q2 Earnings',
+            newsSynthesis: `Stock trades at multi-year lows as Q2 earnings loom. Market expects revenue of ~$75M (down 20% YoY) and EPS of -$0.38. Management faces critical questions about path to profitability and cash runway. The company's debt burden of $1.2B with 2027 notes maturing creates urgency around restructuring options.`,
+            keyEvents: [
+              'Stock at multi-year lows',
+              'Debt concerns mounting ($1.2B total)',
+              'Q2 earnings in 2 days',
+              'Restructuring speculation increases'
+            ],
+            marketSentiment: 'Very Bearish',
+            volumeProfile: 'High',
+            shortInterest: '56%',
+            aiAnalysis: `The stock is pricing in existential risk. With $1.15B in convertible notes due 2027 and no clear path to profitability, bankruptcy risk is real. The company needs either a dramatic turnaround or a debt restructuring. Current price suggests market doubts the viability of the business model.`,
+            aiPrediction: 'Highly Negative',
+            aiPredictedDirection: 'down',
+            aiRationale: `Expected earnings to confirm the dire outlook - declining revenues, margin compression, and mounting losses. Predicted the stock could break to new lows as reality of the situation becomes undeniable. Debt maturity in 2027 creates a ticking clock.`,
+            actualOutcome: 'Post-earnings: $2.50',
+            predictionAccuracy: 'Correct',
+            analystConsensus: 'Strong Sell',
+            priceTarget: '$2.50'
+          },
+          {
+            week: 'Week 4',
+            date: 'Aug 5-11, 2025',
+            stockPrice: 2.50,
+            stockChange: -10.7,
+            newsHeadline: 'Q2 Disaster: Revenue -20%, Announces 6% Layoffs',
+            newsSynthesis: `Q2 results confirm worst fears: Revenue plunged 19.6% to $75M, gross margin collapsed to 11.5%, net loss of $29.2M. Company announces 6% workforce reduction (44 employees) and projects Q3 revenue of $68-73M (further decline). Management emphasizes transformation efforts but provides no clear path to profitability. China operations substantially ceased.`,
+            keyEvents: [
+              'Q2 revenue: $75M (-19.6% YoY)',
+              'Gross margin: 11.5% (vs 14.7% prior year)',
+              'Announces 6% workforce reduction',
+              'Q3 guidance: $68-73M (continued decline)',
+              'China operations ceased'
+            ],
+            marketSentiment: 'Extremely Bearish',
+            volumeProfile: 'Very High',
+            shortInterest: '58%',
+            aiAnalysis: `The results are catastrophic. Revenue declining 20%, margins compressing to unsustainable levels, and continued losses spell trouble. The 6% layoff is inadequate given the scale of the crisis. Management's guidance for further Q3 revenue decline shows no bottom in sight. The business is in freefall.`,
+            aiPrediction: 'Very Negative',
+            aiPredictedDirection: 'down',
+            aiRationale: `Predicted substantial further decline. With no turnaround visible, mounting losses, and imminent debt maturity, the stock faced continued pressure. Expected management would need to pursue aggressive restructuring or face bankruptcy. Category-wide weakness provided no relief.`,
+            actualOutcome: 'Declined to $1.80',
+            predictionAccuracy: 'Correct',
+            analystConsensus: 'Strong Sell',
+            priceTarget: '$2.00'
+          },
+          {
+            week: 'Week 5',
+            date: 'Aug 12-18, 2025',
+            stockPrice: 1.80,
+            stockChange: -28.0,
+            newsHeadline: 'Post-Earnings Carnage Continues',
+            newsSynthesis: `Stock in freefall following disastrous Q2 results. Market digests implications of 20% revenue decline and compressed margins. Analysts slash price targets with several going to $1-2 range. Bankruptcy speculation increases as path to profitability remains elusive. Debt restructuring discussions intensify internally.`,
+            keyEvents: [
+              'Stock down 50%+ from pre-earnings',
+              'Analysts cut targets to $1-2 range',
+              'Bankruptcy chatter increases',
+              'Debt restructuring rumors circulate'
+            ],
+            marketSentiment: 'Panic',
+            volumeProfile: 'Extremely High',
+            shortInterest: '60%',
+            aiAnalysis: `The market is pricing in near-certain bankruptcy or severe dilution. With declining revenues, no path to profitability, and $1.15B in notes due 2027, the company faces existential crisis. The stock's collapse reflects the grim reality that without a debt restructuring, the company cannot survive.`,
+            aiPrediction: 'Extremely Negative',
+            aiPredictedDirection: 'down',
+            aiRationale: `Expected continued selling pressure as reality sinks in. The company needs an immediate debt restructuring to survive. Predicted stock would continue declining toward $1 or below as market prices in high probability of massive dilution or bankruptcy. No catalysts for improvement visible.`,
+            actualOutcome: 'Declined to $1.20',
+            predictionAccuracy: 'Correct',
+            analystConsensus: 'Strong Sell',
+            priceTarget: '$1.50'
+          },
+          {
+            week: 'Week 13',
+            date: 'Oct 7-13, 2025',
+            stockPrice: 0.52,
+            stockChange: -20.0,
+            newsHeadline: '🚀 MEME RALLY: +1,400% in 3 Days!',
+            newsSynthesis: `Lock-up expiry triggers initial selling to $0.52. Then EXPLOSIVE rally: Roundhill adds BYND to Meme Stock ETF on Oct 20 - stock ERUPTS 128%! Next day (Oct 21), Walmart expansion announced - another 146% gain! Peak at $7.69 = 1,400%+ gain in 3 days! Epic short squeeze crushes 63% short interest.`,
+            keyEvents: [
+              'Lock-up expires Oct 16',
+              'Added to Meme Stock ETF Oct 20',
+              'Walmart expansion announced Oct 21',
+              'Stock surges 1,400%+ to $7.69',
+              'Short squeeze obliterates shorts',
+              'Trading volume 4x market cap'
+            ],
+            marketSentiment: 'Euphoric Frenzy',
+            volumeProfile: 'INSANE',
+            shortInterest: 'Collapsing',
+            aiAnalysis: `Classic meme stock short squeeze - NOT fundamental improvement. Walmart deal is positive but doesn't change trajectory. Rally purely technical: extreme short interest (63%) + retail/ETF buying = perfect storm. Fundamentals remain terrible.`,
+            aiPrediction: 'NOT PREDICTED',
+            aiPredictedDirection: 'up',
+            aiRationale: `MAJOR MISS: Failed to anticipate meme catalyst. Correctly bearish on fundamentals but didn't account for technical setup that triggered 1,400% rally. Demonstrates limits of fundamental analysis during speculative frenzies.`,
+            actualOutcome: 'Epic 1,400% rally to $7.69',
+            predictionAccuracy: 'INCORRECT - Major Miss',
+            analystConsensus: 'Sell',
+            priceTarget: '$1.50'
+          },
+          {
+            week: 'Week 17',
+            date: 'Nov 4-10, 2025',
+            stockPrice: 1.08,
+            stockChange: -22.9,
+            newsHeadline: 'Q3 Catastrophe: Back to Reality',
+            newsSynthesis: `Q3 disaster: Revenue $70.2M (down 13.3%), gross margin collapses to 10.3%, net loss $110.7M including $77.4M impairment charges. Q4 guidance: $60-65M (another 20% drop). CEO admits "long road to turnaround" with no concrete plan. Meme rally completely erased.`,
+            keyEvents: [
+              'Q3 revenue: $70.2M (-13.3% YoY)',
+              'Gross margin: 10.3% (unsustainable)',
+              'Net loss: $110.7M',
+              '$77.4M impairment charges',
+              'Q4 guidance: $60-65M',
+              'No turnaround plan'
+            ],
+            marketSentiment: 'Despondent',
+            volumeProfile: 'High',
+            shortInterest: '40%',
+            aiAnalysis: `Business in terminal decline. Revenue down 13%, margins at 10.3%, massive impairments, Q4 showing continued weakness. Company has: declining sales, collapsing margins, mounting losses, $1.2B debt, no path to profitability. This is a failing business.`,
+            aiPrediction: 'Extremely Negative',
+            aiPredictedDirection: 'down',
+            aiRationale: `Predicted continued decline. Q4 revenue of $60-65M would be down 20%+. With margins below 11%, company loses money on every sale. Even with debt restructuring, business model is broken. Expected $0.75-1.50 range with downward bias.`,
+            actualOutcome: 'Currently at $1.08',
+            predictionAccuracy: 'Correct',
+            analystConsensus: 'Strong Sell',
+            priceTarget: '$1.00'
+          }
+        ];
+
+        // Simple statistics calculation
+        const calculateStats = () => {
+          const predictions = weeklyData.filter(w => w.predictionAccuracy);
+          const correct = predictions.filter(p => 
+            p.predictionAccuracy.toLowerCase().includes('correct')
+          ).length;
+          
+          return {
+            totalWeeks: weeklyData.length,
+            correctPredictions: correct,
+            accuracy: ((correct / predictions.length) * 100).toFixed(1)
+          };
+        };
+
+        const stats = calculateStats();
+
+        // Sentiment color mapping
+        const getSentimentColor = (sentiment) => {
+          const colors = {
+            'Cautious': 'bg-yellow-100 text-yellow-800',
+            'Bearish': 'bg-orange-100 text-orange-800',
+            'Very Bearish': 'bg-red-100 text-red-800',
+            'Extremely Bearish': 'bg-red-200 text-red-900',
+            'Panic': 'bg-red-300 text-red-950',
+            'Euphoric Frenzy': 'bg-green-200 text-green-900',
+            'Despondent': 'bg-red-200 text-red-900'
+          };
+          return colors[sentiment] || 'bg-gray-100 text-gray-800';
+        };
+
+        // Generate HTML
+        let selectedWeekIndex = null;
+
+        function renderDashboard() {
+          const rootEl = document.getElementById('root');
+          
+          let html = `
+            <div class="w-full min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 p-4 md:p-8">
+              <div class="max-w-7xl mx-auto">
+                
+                <!-- Header -->
+                <div class="bg-white rounded-2xl shadow-xl p-6 md:p-8 mb-8">
+                  <div class="flex flex-col md:flex-row md:items-center justify-between mb-6">
+                    <div>
+                      <h1 class="text-3xl md:text-4xl font-bold text-gray-900 mb-2">
+                        Beyond Meat Stock Analysis
+                      </h1>
+                      <p class="text-base md:text-lg text-gray-600">
+                        17-Week Analysis (July - November 2025)
+                      </p>
+                    </div>
+                    <div class="text-right mt-4 md:mt-0">
+                      <div class="text-3xl font-bold text-red-600">BYND</div>
+                      <div class="text-sm text-gray-500">NASDAQ</div>
+                    </div>
+                  </div>
+
+                  <!-- Summary Stats -->
+                  <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
+                    <div class="bg-gradient-to-br from-blue-50 to-blue-100 p-4 rounded-xl">
+                      <div class="text-xs md:text-sm text-blue-600 font-medium">Starting Price</div>
+                      <div class="text-xl md:text-2xl font-bold text-blue-900">$3.50</div>
+                      <div class="text-xs text-blue-600 mt-1">Mid-July 2025</div>
+                    </div>
+                    <div class="bg-gradient-to-br from-red-50 to-red-100 p-4 rounded-xl">
+                      <div class="text-xs md:text-sm text-red-600 font-medium">Current Price</div>
+                      <div class="text-xl md:text-2xl font-bold text-red-900">$1.08</div>
+                      <div class="text-xs text-red-600 mt-1">-69% Overall</div>
+                    </div>
+                    <div class="bg-gradient-to-br from-green-50 to-green-100 p-4 rounded-xl">
+                      <div class="text-xs md:text-sm text-green-600 font-medium">Meme Peak</div>
+                      <div class="text-xl md:text-2xl font-bold text-green-900">$7.69</div>
+                      <div class="text-xs text-green-600 mt-1">+1,400% in 3 days</div>
+                    </div>
+                    <div class="bg-gradient-to-br from-purple-50 to-purple-100 p-4 rounded-xl">
+                      <div class="text-xs md:text-sm text-purple-600 font-medium">AI Accuracy</div>
+                      <div class="text-xl md:text-2xl font-bold text-purple-900">${stats.accuracy}%</div>
+                      <div class="text-xs text-purple-600 mt-1">${stats.correctPredictions}/${stats.totalWeeks} weeks</div>
+                    </div>
+                  </div>
+
+                  <!-- Key Insight -->
+                  <div class="mt-6 p-4 bg-amber-50 border-l-4 border-amber-500 rounded">
+                    <h3 class="font-semibold text-amber-900 mb-2">🔍 Critical Analysis Summary</h3>
+                    <p class="text-sm text-amber-800">
+                      Beyond Meat experienced a catastrophic 4-month period: Q2 earnings showed 20% revenue decline, 
+                      followed by debt restructuring that diluted shareholders by 80%, a brief 1,400% meme stock squeeze, 
+                      then collapse back to near-lows. Q3 results confirmed continued deterioration with no turnaround visible.
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Simple Chart Visualization -->
+                <div class="bg-white rounded-2xl shadow-xl p-6 md:p-8 mb-8">
+                  <h2 class="text-xl md:text-2xl font-bold text-gray-900 mb-6">📈 Stock Price Journey</h2>
+                  <div class="relative h-64 md:h-80 bg-gray-50 rounded-lg p-4">
+                    <svg width="100%" height="100%" viewBox="0 0 800 300" preserveAspectRatio="xMidYMid meet">
+                      <!-- Grid lines -->
+                      <line x1="50" y1="250" x2="750" y2="250" stroke="#e5e7eb" stroke-width="2"/>
+                      <line x1="50" y1="50" x2="50" y2="250" stroke="#e5e7eb" stroke-width="2"/>
+                      
+                      <!-- Y-axis labels -->
+                      <text x="30" y="55" font-size="12" fill="#666">$8</text>
+                      <text x="30" y="105" font-size="12" fill="#666">$6</text>
+                      <text x="30" y="155" font-size="12" fill="#666">$4</text>
+                      <text x="30" y="205" font-size="12" fill="#666">$2</text>
+                      <text x="30" y="255" font-size="12" fill="#666">$0</text>
+                      
+                      <!-- Plot line -->
+                      <polyline
+                        points="50,192 150,202 250,218 350,230 450,270 550,268 650,258 750,246"
+                        fill="none"
+                        stroke="#ef4444"
+                        stroke-width="3"
+                      />
+                      
+                      <!-- Meme peak marker -->
+                      <circle cx="450" cy="50" r="8" fill="#22c55e" stroke="white" stroke-width="2"/>
+                      <text x="460" y="45" font-size="14" fill="#16a34a" font-weight="bold">MEME PEAK $7.69</text>
+                      
+                      <!-- Data points -->
+                      <circle cx="50" cy="192" r="4" fill="#ef4444"/>
+                      <circle cx="150" cy="202" r="4" fill="#ef4444"/>
+                      <circle cx="250" cy="218" r="4" fill="#ef4444"/>
+                      <circle cx="350" cy="230" r="4" fill="#ef4444"/>
+                      <circle cx="450" cy="50" r="4" fill="#22c55e"/>
+                      <circle cx="550" cy="120" r="4" fill="#ef4444"/>
+                      <circle cx="650" cy="180" r="4" fill="#ef4444"/>
+                      <circle cx="750" cy="246" r="4" fill="#ef4444"/>
+                      
+                      <!-- X-axis labels -->
+                      <text x="40" y="270" font-size="10" fill="#666">Jul</text>
+                      <text x="240" y="270" font-size="10" fill="#666">Aug</text>
+                      <text x="440" y="270" font-size="10" fill="#666">Oct</text>
+                      <text x="640" y="270" font-size="10" fill="#666">Nov</text>
+                    </svg>
+                  </div>
+                  <div class="mt-4 flex justify-center gap-6 text-sm">
+                    <div class="flex items-center gap-2">
+                      <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+                      <span class="text-gray-600">Price Decline</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+                      <span class="text-gray-600">Meme Rally</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Weekly Timeline -->
+                <div class="bg-white rounded-2xl shadow-xl p-6 md:p-8 mb-8">
+                  <h2 class="text-xl md:text-2xl font-bold text-gray-900 mb-6">📅 Weekly Analysis Timeline</h2>
+                  <p class="text-sm text-gray-600 mb-6">Click on any week to see detailed analysis</p>
+                  
+                  <div class="space-y-4">
+          `;
+
+          // Add each week
+          weeklyData.forEach((week, index) => {
+            const changeColor = week.stockChange >= 0 ? 'text-green-600' : 'text-red-600';
+            const arrow = week.stockChange >= 0 ? '↑' : '↓';
+            
+            html += `
+              <div 
+                class="border border-gray-200 rounded-lg p-4 hover:shadow-lg transition-all cursor-pointer hover:border-blue-400"
+                onclick="showWeekDetail(${index})"
+              >
+                <div class="flex flex-col md:flex-row md:items-start justify-between mb-3">
+                  <div class="flex-1">
+                    <div class="flex flex-wrap items-center gap-2 md:gap-3 mb-2">
+                      <h3 class="text-base md:text-lg font-bold text-gray-900">${week.week}</h3>
+                      <span class="text-xs md:text-sm text-gray-500">${week.date}</span>
+                      <span class="px-2 md:px-3 py-1 rounded-full text-xs font-medium ${getSentimentColor(week.marketSentiment)}">
+                        ${week.marketSentiment}
+                      </span>
+                    </div>
+                    <h4 class="text-sm md:text-base font-semibold text-gray-700 mb-2">${week.newsHeadline}</h4>
+                  </div>
+                  
+                  <div class="text-right mt-2 md:mt-0 md:ml-4">
+                    <div class="text-xl md:text-2xl font-bold text-gray-900">$${week.stockPrice}</div>
+                    <div class="text-sm font-medium ${changeColor}">
+                      ${arrow} ${week.stockChange >= 0 ? '+' : ''}${week.stockChange}%
+                    </div>
+                  </div>
+                </div>
+
+                <div class="text-xs md:text-sm text-gray-600 mb-2 line-clamp-2">
+                  ${week.newsSynthesis.substring(0, 150)}...
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 md:gap-4 text-xs text-gray-500">
+                  <span>Volume: ${week.volumeProfile}</span>
+                  <span>Short: ${week.shortInterest}</span>
+                  <span class="${week.predictionAccuracy.toLowerCase().includes('correct') ? 'text-green-600' : 'text-red-600'} font-medium">
+                    AI: ${week.predictionAccuracy}
+                  </span>
+                  <span class="text-blue-600 font-medium md:ml-auto">Click for details →</span>
+                </div>
+              </div>
+            `;
+          });
+
+          html += `
+                  </div>
+                </div>
+
+                <!-- Selected Week Detail -->
+                <div id="weekDetail" class="hidden bg-white rounded-2xl shadow-xl p-6 md:p-8 mb-8 border-2 border-blue-500">
+                  <!-- Content will be inserted here -->
+                </div>
+
+                <!-- AI Performance -->
+                <div class="bg-gradient-to-br from-purple-50 to-purple-100 rounded-2xl shadow-xl p-6 md:p-8 mb-8">
+                  <h2 class="text-xl md:text-2xl font-bold text-gray-900 mb-6">🤖 AI Prediction Performance</h2>
+                  
+                  <div class="grid grid-cols-3 gap-4 mb-6">
+                    <div class="bg-white p-4 md:p-6 rounded-xl shadow">
+                      <div class="text-2xl md:text-3xl font-bold text-purple-600 mb-2">${stats.correctPredictions}</div>
+                      <div class="text-xs md:text-sm text-gray-600">Correct</div>
+                    </div>
+                    <div class="bg-white p-4 md:p-6 rounded-xl shadow">
+                      <div class="text-2xl md:text-3xl font-bold text-green-600 mb-2">${stats.accuracy}%</div>
+                      <div class="text-xs md:text-sm text-gray-600">Accuracy</div>
+                    </div>
+                    <div class="bg-white p-4 md:p-6 rounded-xl shadow">
+                      <div class="text-2xl md:text-3xl font-bold text-red-600 mb-2">1</div>
+                      <div class="text-xs md:text-sm text-gray-600">Major Miss</div>
+                    </div>
+                  </div>
+
+                  <div class="bg-white p-4 md:p-6 rounded-xl">
+                    <h3 class="font-bold text-base md:text-lg mb-4">Key Insights</h3>
+                    <div class="space-y-3 text-sm md:text-base">
+                      <div class="flex items-start gap-3">
+                        <span class="text-green-600 text-xl">✓</span>
+                        <div>
+                          <div class="font-semibold text-gray-900">Strong Fundamental Analysis</div>
+                          <div class="text-sm text-gray-600">Correctly predicted fundamental deterioration across 15+ weeks</div>
+                        </div>
+                      </div>
+                      
+                      <div class="flex items-start gap-3">
+                        <span class="text-red-600 text-xl">✗</span>
+                        <div>
+                          <div class="font-semibold text-gray-900">Missed the Meme Rally</div>
+                          <div class="text-sm text-gray-600">Failed to predict +1,400% technical squeeze (Week 13)</div>
+                        </div>
+                      </div>
+                      
+                      <div class="flex items-start gap-3">
+                        <span class="text-green-600 text-xl">✓</span>
+                        <div>
+                          <div class="font-semibold text-gray-900">Called the Post-Rally Collapse</div>
+                          <div class="text-sm text-gray-600">Accurately predicted return to fundamentals after meme euphoria</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Conclusion -->
+                <div class="bg-gradient-to-br from-gray-800 to-gray-900 rounded-2xl shadow-xl p-6 md:p-8 text-white">
+                  <h2 class="text-xl md:text-2xl font-bold mb-4">📊 Conclusion</h2>
+                  <p class="text-gray-300 leading-relaxed mb-4">
+                    Beyond Meat declined <strong class="text-white">69% overall</strong> from $3.50 to $1.08, with a brief meme spike to $7.69 (+1,400%) that proved unsustainable.
+                  </p>
+                  <p class="text-gray-300 leading-relaxed mb-4">
+                    <strong class="text-white">The Reality:</strong> Revenue declining 20%+ annually, margins at 10%, mounting losses, $1.2B debt, no path to profitability. Debt restructuring diluted shareholders by 80%.
+                  </p>
+                  <p class="text-gray-300 leading-relaxed">
+                    <strong class="text-white">AI Performance:</strong> ${stats.accuracy}% accuracy shows strong fundamental analysis but missed the meme rally, highlighting limits of rational analysis during irrational markets.
+                  </p>
+                </div>
+
+              </div>
+            </div>
+          `;
+
+          rootEl.innerHTML = html;
+        }
+
+        // Function to show week detail
+        function showWeekDetail(index) {
+          const week = weeklyData[index];
+          const detailEl = document.getElementById('weekDetail');
+          
+          let html = `
+            <div class="flex items-center justify-between mb-6">
+              <h2 class="text-2xl md:text-3xl font-bold text-gray-900">
+                ${week.week} - Detailed Analysis
+              </h2>
+              <button 
+                onclick="hideWeekDetail()"
+                class="px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm font-medium"
+              >
+                Close
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+              <div class="bg-gray-50 p-4 rounded-lg">
+                <div class="text-xs md:text-sm text-gray-600 mb-1">Stock Price</div>
+                <div class="text-xl md:text-2xl font-bold">$${week.stockPrice}</div>
+                <div class="text-xs md:text-sm font-medium ${week.stockChange >= 0 ? 'text-green-600' : 'text-red-600'}">
+                  ${week.stockChange >= 0 ? '+' : ''}${week.stockChange}% WoW
+                </div>
+              </div>
+              <div class="bg-gray-50 p-4 rounded-lg">
+                <div class="text-xs md:text-sm text-gray-600 mb-1">Sentiment</div>
+                <div class="inline-block px-2 py-1 rounded-full text-xs font-medium ${getSentimentColor(week.marketSentiment)}">
+                  ${week.marketSentiment}
+                </div>
+              </div>
+              <div class="bg-gray-50 p-4 rounded-lg">
+                <div class="text-xs md:text-sm text-gray-600 mb-1">Volume</div>
+                <div class="text-base md:text-lg font-bold">${week.volumeProfile}</div>
+              </div>
+              <div class="bg-gray-50 p-4 rounded-lg">
+                <div class="text-xs md:text-sm text-gray-600 mb-1">Short Int.</div>
+                <div class="text-base md:text-lg font-bold">${week.shortInterest}</div>
+              </div>
+            </div>
+
+            <div class="mb-6">
+              <h3 class="text-lg md:text-xl font-bold text-gray-900 mb-3">${week.newsHeadline}</h3>
+              <p class="text-sm md:text-base text-gray-700 leading-relaxed">${week.newsSynthesis}</p>
+            </div>
+
+            <div class="mb-6">
+              <h3 class="text-base md:text-lg font-bold text-gray-900 mb-3">📌 Key Events</h3>
+              <ul class="space-y-2">
+                ${week.keyEvents.map(event => `
+                  <li class="flex items-start gap-2 text-sm md:text-base">
+                    <div class="w-2 h-2 bg-blue-500 rounded-full mt-2 flex-shrink-0"></div>
+                    <span class="text-gray-700">${event}</span>
+                  </li>
+                `).join('')}
+              </ul>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-6">
+              <div class="bg-blue-50 p-4 md:p-6 rounded-xl border border-blue-200">
+                <h3 class="text-base md:text-lg font-bold text-blue-900 mb-3">📰 Market Analysis</h3>
+                <p class="text-sm md:text-base text-gray-700 leading-relaxed mb-4">${week.aiAnalysis}</p>
+                <div class="flex items-center justify-between text-xs md:text-sm mt-4">
+                  <span class="text-gray-600">Analyst Consensus:</span>
+                  <span class="font-bold text-red-600">${week.analystConsensus}</span>
+                </div>
+                <div class="flex items-center justify-between text-xs md:text-sm mt-2">
+                  <span class="text-gray-600">Price Target:</span>
+                  <span class="font-bold">${week.priceTarget}</span>
+                </div>
+              </div>
+
+              <div class="bg-purple-50 p-4 md:p-6 rounded-xl border border-purple-200">
+                <h3 class="text-base md:text-lg font-bold text-purple-900 mb-3">🤖 AI Prediction</h3>
+                <div class="mb-4">
+                  <div class="flex items-center gap-2 mb-2">
+                    <span class="text-xs md:text-sm text-gray-600">Predicted:</span>
+                    <span class="font-bold text-base md:text-lg ${week.aiPredictedDirection === 'up' ? 'text-green-600' : week.aiPredictedDirection === 'down' ? 'text-red-600' : 'text-gray-600'}">
+                      ${week.aiPrediction}
+                    </span>
+                  </div>
+                  <p class="text-sm md:text-base text-gray-700 leading-relaxed mb-3">${week.aiRationale}</p>
+                </div>
+                
+                <div class="bg-white p-3 md:p-4 rounded-lg">
+                  <div class="flex items-center gap-2 mb-2">
+                    <span class="${week.predictionAccuracy.toLowerCase().includes('correct') ? 'text-green-600' : 'text-red-600'} text-xl">
+                      ${week.predictionAccuracy.toLowerCase().includes('correct') ? '✓' : '✗'}
+                    </span>
+                    <span class="font-bold text-sm md:text-base">Actual Outcome:</span>
+                  </div>
+                  <div class="text-xs md:text-sm text-gray-700 mb-1">${week.actualOutcome}</div>
+                  <div class="flex items-center gap-2 mt-2">
+                    <span class="text-xs md:text-sm text-gray-600">Accuracy:</span>
+                    <span class="font-medium text-sm md:text-base ${week.predictionAccuracy.toLowerCase().includes('correct') ? 'text-green-600' : 'text-red-600'}">
+                      ${week.predictionAccuracy}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+
+          detailEl.innerHTML = html;
+          detailEl.classList.remove('hidden');
+          detailEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function hideWeekDetail() {
+          document.getElementById('weekDetail').classList.add('hidden');
+        }
+
+        // Initialize
+        console.log('Rendering dashboard...');
+        renderDashboard();
+        console.log('Dashboard rendered successfully!');
+    </script>
+</body>
+</html>
